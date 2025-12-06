@@ -56,12 +56,15 @@ def plot_weather():
         fw_df = pd.read_csv("fieldwork_data.csv")
         fw_df['Date'] = pd.to_datetime(fw_df['Date'])
         
+        first_fw = True
         for _, row in fw_df.iterrows():
             date = row['Date']
             plots = row['Plots']
             
             # Vertical line for fieldwork
-            ax1.axvline(date, color='green', linestyle='-', linewidth=1.5, alpha=0.6)
+            label = 'Pilzkartierung' if first_fw else None
+            ax1.axvline(date, color='green', linestyle='-', linewidth=1.5, alpha=0.6, label=label)
+            first_fw = False
             
             # Annotation
             # Place text near the top, slightly offset
@@ -72,6 +75,19 @@ def plot_weather():
     except FileNotFoundError:
         print("Warning: 'fieldwork_data.csv' not found. Skipping annotations.")
 
+    # Add Totholzkartierung Dates
+    deadwood_dates = ['2025-11-11', '2025-11-18', '2025-11-19', '2025-11-23', '2025-11-24', '2025-11-27']
+    # Convert to datetime
+    deadwood_dates = pd.to_datetime(deadwood_dates)
+    
+    # Plot lines
+    # We plot the first one with a label for the legend, others without
+    first_dw = True
+    for date in deadwood_dates:
+        label = 'Totholzkartierung' if first_dw else None
+        ax1.axvline(date, color='purple', linestyle='-', linewidth=1.5, alpha=0.7, label=label)
+        first_dw = False
+
     # Title and Layout
     plt.title('Wetter in Bremen, Obervieland (Okt-Nov 2025)')
     fig.tight_layout()
@@ -79,7 +95,8 @@ def plot_weather():
     # Combine legends
     lines1, labels1 = ax1.get_legend_handles_labels()
     lines2, labels2 = ax2.get_legend_handles_labels()
-    ax1.legend(lines1 + lines2, labels1 + labels2, loc='upper right')
+    # framealpha steuert die Transparenz des Hintergrunds (0.0 = voll transparent, 1.0 = voll deckend)
+    ax1.legend(lines1 + lines2, labels1 + labels2, loc='upper right', framealpha=.95)
 
     # Add data source
     plt.figtext(1, 0.00, 'Wetterdaten von Open-Meteo.com', verticalalignment='bottom', horizontalalignment='right', fontsize=8, color='gray')
